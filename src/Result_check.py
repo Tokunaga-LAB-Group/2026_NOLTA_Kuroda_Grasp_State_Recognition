@@ -98,6 +98,18 @@ def load_clip_csv_flexible(path: str) -> pd.DataFrame:
 
 
 # ==============================
+# 画像の照合キー（元のImage列は保持）
+# ==============================
+def image_match_key(image_path: str) -> str:
+    parts = image_path.replace("\\", "/").rsplit("/", 2)[-2:]
+    if len(parts) != 2 or parts[0] not in {"0", "1"} or not parts[1]:
+        raise ValueError(
+            f"Image path must end with '0/filename' or '1/filename': {image_path!r}"
+        )
+    return "/".join(parts)
+
+
+# ==============================
 # 評価（marginで判定・ROCもmargin）
 # positive = grasp(0)
 # pred: margin > thresh_hold => grasp(0) else non_grasp(1)
@@ -128,8 +140,38 @@ def result_check(
     # ===== 読み込み（result）=====
     res = load_clip_csv_flexible(result_path)
 
-    # ===== マージ =====
-    df = pd.merge(ann, res, on="Image", how="inner")
+    # ===== 画像照合（絶対パスは保持し、クラスフォルダ名/ファイル名で照合）=====
+    for name, frame in [("annotation", ann), ("result", res)]:
+        frame["_image_key"] = frame["Image"].map(image_match_key)
+        duplicates = frame.loc[
+            frame["_image_key"].duplicated(keep=False), "_image_key"
+        ].unique()
+        if len(duplicates):
+            raise ValueError(
+                f"Duplicate image keys in {name} CSV ({len(duplicates)} keys). "
+                f"Examples: {duplicates[:5].tolist()}"
+            )
+
+    ann_keys = set(ann["_image_key"])
+    res_keys = set(res["_image_key"])
+    ann_only = sorted(ann_keys - res_keys)
+    res_only = sorted(res_keys - ann_keys)
+    if ann_only or res_only:
+        raise ValueError(
+            "Image keys do not match between CSVs.\n"
+            f"Only in annotation CSV ({len(ann_only)}): {ann_only[:5]}\n"
+            f"Only in result CSV ({len(res_only)}): {res_only[:5]}"
+        )
+
+    # ===== マージ（元のImage列を両CSV分保持）=====
+    df = pd.merge(
+        ann,
+        res,
+        on="_image_key",
+        how="inner",
+        validate="one_to_one",
+        suffixes=("", "_result"),
+    )
     print("merged rows:", len(df))
     if len(df) == 0:
         raise RuntimeError("マージ結果が0行。Imageが一致していない可能性。")
