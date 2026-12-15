@@ -1,5 +1,9 @@
 # Grasp State Recognition
 
+**論文タイトル**：Grasp-State Recognition from Overhead-View Images with Vision-Language Models: An Accuracy-Robustness Trade-off under Environmental Changes
+
+**DOI**：[10.1587/nolta.2026NHP0005](https://doi.org/10.1587/nolta.2026NHP0005)
+
 把持状態（`0`: 把持、`1`: 非把持）を画像から判定する実験コードです。ResNet50 の特徴量と SVM を使う教師あり学習、および MetaCLIP の画像・テキスト間コサイン類似度による推論を実行できます。
 
 ## 公開ファイル
