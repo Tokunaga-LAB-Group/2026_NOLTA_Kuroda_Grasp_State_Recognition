@@ -35,7 +35,7 @@ CROP_SIZE=1080
 
 # ==== テキスト設定 ====
 TEXT_GRASP="Held object."
-TEXT_NON_GRASP="Not held object"
+TEXT_NON_GRASP="Not held object."
 
 # ==== ディレクトリ作成 ====
 mkdir -p "${SAVE_PATH}"

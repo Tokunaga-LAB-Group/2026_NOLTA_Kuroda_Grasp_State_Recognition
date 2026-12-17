@@ -107,8 +107,8 @@ def get_args():
     p.add_argument(
         "--text_non_grasp",
         type=str,
-        default="Not held object",
-        help='Text prompt for non-grasp. Default: "Not held object"',
+        default="Not held object.",
+        help='Text prompt for non-grasp. Default: "Not held object."',
     )
 
     # ファイル名の検証
