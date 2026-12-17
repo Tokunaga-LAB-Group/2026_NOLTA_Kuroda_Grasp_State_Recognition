@@ -130,6 +130,8 @@ dataset2/
         └── 1/  （非把持画像）
 ```
 
+論文の実験を再現する場合は、元動画から抽出したフレーム全体を 1080 × 1080 ピクセルにリサイズした画像を使用してください。MetaCLIP の `--crop_size 1080` は、入力画像の中央を 1080 × 1080 ピクセルで切り出す設定です。元の 2048 × 2048 ピクセルの画像を直接入力すると、周辺が切り落とされます。
+
 教師あり学習の画像リストは [Training splits](csv/Training%20splits.md) を参照してください。`sampling100+100` から `sampling100+300` まで、把持 100 枚・非把持 100～300 枚の 11 条件を収録しています。CSV の `image_path` は対応する `sampling...` フォルダからの相対パスです。
 
 `train.py` は CSV を直接読み込まず、指定フォルダの `0/` と `1/` の画像を列挙します。各条件を再現する場合は、CSV の画像リストと一致する画像を配置してください。
@@ -187,7 +189,7 @@ python "src/CLIP_cosine similarity.py" \
   --model "ViT-L-14-quickgelu" \
   --pretrained "metaclip_fullcc" \
   --text_grasp "Held object." \
-  --text_non_grasp "Not held object" \
+  --text_non_grasp "Not held object." \
   --strict
 ```
 
@@ -217,10 +219,11 @@ python src/Result_check.py \
 | テスト条件 | 正解ラベル | SVM | MetaCLIP |
 |---|---|---|---|
 | 通常条件 | [CSV](results/CLIP_csv/marge/merged_annotations_2026_1_5_kiban_test.csv) | [評価指標](results/Supervsed_Learning/test/nomal/2026-1-15_kiban_TEST_sampling100+300/metrics.txt) | [評価レポート](results/CLIP_result/2026-1-7_test.csv) |
-| 背景の多様化 | [CSV](results/CLIP_csv/marge/merged_annotations_2026_1_5_kiban_test2.csv) | [評価指標](results/Supervsed_Learning/test/add/2026-1-15_kiban_TEST2_sampling100+300/metrics.txt) | [評価レポート](results/CLIP_result/2026-1-7_test2.csv) |
+| 背景・外観の変化 | [CSV](results/CLIP_csv/marge/merged_annotations_2026_1_5_kiban_test2.csv) | [評価指標](results/Supervsed_Learning/test/add/2026-1-15_kiban_TEST2_sampling100+300/metrics.txt) | [評価レポート](results/CLIP_result/2026-1-7_test2.csv) |
 | 暗条件 | [CSV](results/CLIP_csv/marge/merged_annotations_2026_1_5_kiban_test_dark.csv) | [評価指標](results/Supervsed_Learning/test/add/2026-1-15_kiban_TEST_dark_sampling100+300/metrics.txt) | [評価レポート](results/CLIP_result/2026-1-7_test_dark.csv) |
-| 背景の均一化 | [CSV](results/CLIP_csv/marge/merged_annotations_2026_1_5_kiban_test_45.csv) | [評価指標](results/Supervsed_Learning/test/add/2026-1-15_kiban_TEST_45_sampling100+300/metrics.txt) | [評価レポート](results/CLIP_result/2026-1-7_test_45.csv) |
+| 照明方向の変更 | [CSV](results/CLIP_csv/marge/merged_annotations_2026_1_5_kiban_test_45.csv) | [評価指標](results/Supervsed_Learning/test/add/2026-1-15_kiban_TEST_45_sampling100+300/metrics.txt) | [評価レポート](results/CLIP_result/2026-1-7_test_45.csv) |
 
+論文の表 II で、B（Diversity）・C（Dark）・D（Uniformity）の各条件に付けた動画番号 1〜4 は、公開 CSV の画像ファイル名に含まれる `video5`〜`video8` に順に対応します（1→5、2→6、3→7、4→8）。
 MetaCLIP の評価レポートは、評価指標を集計した CSV です。`Result_check.py` の `--result_path` には、MetaCLIP の推論で出力した画像ごとのスコア CSV を指定してください。
 
 ## 既存シェルを使う場合
