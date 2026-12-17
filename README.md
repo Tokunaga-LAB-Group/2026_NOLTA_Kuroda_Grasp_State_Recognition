@@ -92,6 +92,16 @@ GPU 依存の導入には [TensorFlow 公式の pip インストール手順](ht
 
 収録済み SVM モデル 11 個には、保存時の scikit-learn バージョンとして `1.6.1` が記録されています。上の例もこのバージョンを指定しています。
 
+## 実験の流れ
+
+実行前に、[実行準備](#実行準備)と[入力データの準備](#入力データの準備)を済ませてください。
+
+| 目的 | 実行順 | 評価に使うファイル |
+|---|---|---|
+| MetaCLIP を評価する | `shell/CLIP_cosine similarity.sh` → `src/Result_check.py` | 推論で出力した `clip_results.csv` と、同じテスト条件の正解 CSV |
+| ResNet50 + SVM を学習して評価する | `shell/train.sh` → `shell/test.sh` | 学習で作成した `models/svm_classifier.pkl` |
+| 収録済み SVM で論文の通常条件を評価する | [収録済みモデルによる評価](#収録済みモデルによる評価)を実行 | 公開済みの `sampling100+300` モデル（学習不要） |
+
 ### MetaCLIP と結果評価用
 
 ```bash
@@ -247,9 +257,3 @@ bash "shell/CLIP_cosine similarity.sh"
 | `shell/CLIP_cosine similarity.sh` | 3 | `results/CLIP_result/CLIP_cosine_similarity_test_sampling/` | `logs/CLIP_cosine_similarity_test_sampling/clip.log` |
 
 シェルは `nohup` でバックグラウンド起動するため、進行状況と終了はログで確認してください。`test.sh` は収録済みの `sampling100+100` モデルを参照します。入力パス・保存先・GPU を変える場合や、MetaCLIP を GPU 0 で動かす場合は、上記の Python 直接実行例で引数を指定できます。
-
-## 確認範囲と補助コード
-
-README 作成時には、既存環境での環境情報取得、TensorFlow・PyTorch の GPU 認識、および `train.py`、`test.py`、`CLIP_cosine similarity.py`、`Result_check.py` の `--help` 実行を確認しました。新規環境へのインストール、重みのダウンロード、学習・推論の全件実行は行っていません。
-
-`src/inference.py` は動画・ONNX 向けの別処理で、参照する `dnn` モジュールは本リポジトリに含まれていません。上記の画像分類の実行例では使用しません。その他の補助コードでは `opencv-python`、`natsort`、`reportlab`、`imageio` なども参照していますが、これらのバージョンは今回の環境確認スクリプトの取得対象外です。
