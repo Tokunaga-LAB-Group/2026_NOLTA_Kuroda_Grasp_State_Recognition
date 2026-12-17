@@ -162,8 +162,8 @@ conda activate nolta-svm
 python src/test.py \
   --gpu 0 \
   --test_data_path "dataset2/test/test_sampling" \
-  --svm_model_path "results/Supervsed_Learning/train/2026-1-15_TRAIN_sampling100+100/models/svm_classifier.pkl" \
-  --save_path "results/Supervsed_Learning/test/example_sampling100+100" \
+  --svm_model_path "results/Supervsed_Learning/train/2026-1-15_TRAIN_sampling100+300/models/svm_classifier.pkl" \
+  --save_path "results/Supervsed_Learning/test/example_sampling100+300" \
   --resize 256 256
 ```
 
@@ -209,6 +209,19 @@ python src/Result_check.py \
 この正解 CSV は `test_sampling` に対応します。別の画像集合を評価する場合は、`Image,Annotation` 列を持つ正解 CSV を用意してください。画像はパス末尾の `0/ファイル名` または `1/ファイル名` で照合するため、収録 CSV の古い絶対パスを書き換える必要はありません。両 CSV の画像キーは重複がなく、集合が一致する必要があります。
 
 `margin > 0` を把持（`0`）、それ以外を非把持（`1`）として判定します。把持を正例とする混同行列、Accuracy、Precision、Recall、F1、AUC をレポート CSV に、ROC 曲線を PNG に保存します。
+
+## テスト条件ごとの正解ラベルと評価結果
+
+論文で比較した4つのテスト条件について、正解ラベルと保存済みの評価結果を示します。SVM の結果は、`sampling100+300`（把持100枚・非把持300枚）で学習したモデルによるものです。
+
+| テスト条件 | 正解ラベル | SVM | MetaCLIP |
+|---|---|---|---|
+| 通常条件 | [CSV](results/CLIP_csv/marge/merged_annotations_2026_1_5_kiban_test.csv) | [評価指標](results/Supervsed_Learning/test/nomal/2026-1-15_kiban_TEST_sampling100+300/metrics.txt) | [評価レポート](results/CLIP_result/2026-1-7_test.csv) |
+| 背景の多様化 | [CSV](results/CLIP_csv/marge/merged_annotations_2026_1_5_kiban_test2.csv) | [評価指標](results/Supervsed_Learning/test/add/2026-1-15_kiban_TEST2_sampling100+300/metrics.txt) | [評価レポート](results/CLIP_result/2026-1-7_test2.csv) |
+| 暗条件 | [CSV](results/CLIP_csv/marge/merged_annotations_2026_1_5_kiban_test_dark.csv) | [評価指標](results/Supervsed_Learning/test/add/2026-1-15_kiban_TEST_dark_sampling100+300/metrics.txt) | [評価レポート](results/CLIP_result/2026-1-7_test_dark.csv) |
+| 背景の均一化 | [CSV](results/CLIP_csv/marge/merged_annotations_2026_1_5_kiban_test_45.csv) | [評価指標](results/Supervsed_Learning/test/add/2026-1-15_kiban_TEST_45_sampling100+300/metrics.txt) | [評価レポート](results/CLIP_result/2026-1-7_test_45.csv) |
+
+MetaCLIP の評価レポートは、評価指標を集計した CSV です。`Result_check.py` の `--result_path` には、MetaCLIP の推論で出力した画像ごとのスコア CSV を指定してください。
 
 ## 既存シェルを使う場合
 
